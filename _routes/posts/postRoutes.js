@@ -19,7 +19,7 @@ router.route("/new").post(async (req, res) => {
       post.user = id;
       const newPost = await postServices.createPost(post);
       res.status(201).json({
-        data: [newPost]
+        data: [newPost],
       });
     } else {
       res
@@ -33,12 +33,16 @@ router.route("/new").post(async (req, res) => {
 
 router.route("/").get(async (req, res) => {
   const page = req.query.page || 1;
+  const perPage = req.query.perPage || 5;
   try {
     const posts = await postServices.getAllPosts({
-      page
+      page,
+      perPage,
     });
+    const pages = posts / perPage;
     res.status(200).json({
-      data: posts
+      data: posts,
+      pages,
     });
   } catch (e) {
     res.status(400).statusMessage(e);
@@ -50,7 +54,7 @@ router.route("/:id").get(async (req, res) => {
   try {
     const post = await postServices.getPostsById(id);
     res.status(200).json({
-      data: post
+      data: post,
     });
   } catch (e) {
     res.status(400).statusMessage(e);
@@ -86,7 +90,7 @@ router.route("/:id").delete(async (req, res) => {
   if (deletedComments) {
     const deletedPost = await postServices.deletePost(postId);
     res.status(201).json({
-      data: deletedPost
+      data: deletedPost,
     });
   }
 });
@@ -114,7 +118,7 @@ router.route("/:id").put(async (req, res) => {
   const updatedPost = await postServices.getPostsById(postId);
   if (result) {
     res.status(201).json({
-      data: updatedPost
+      data: updatedPost,
     });
   }
 });
@@ -126,7 +130,7 @@ router.route("/counter/:id").put(async (req, res) => {
     post.reads += 1;
     const updatedPost = await postServices.addToCounter(id, post.reads);
     res.status(201).json({
-      data: updatedPost
+      data: updatedPost,
     });
   } catch (e) {
     res.status(401).send("Could not add to counter.");
