@@ -17,6 +17,15 @@ router.route("/new").post(async (req, res) => {
       (await user.role) === "Admin" || user.role === "Author";
     if (hasPermission) {
       post.user = id;
+      let slug = "";
+      const titleWords = post.title.split(" ");
+      for (let i = 0; i <= 10; i++) {
+        slug += titleWords[i];
+        if (i < 10) {
+          slug += "-";
+        }
+      }
+      post.slug = slug;
       const newPost = await postServices.createPost(post);
       res.status(201).json({
         data: [newPost],

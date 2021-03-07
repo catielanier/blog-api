@@ -38,6 +38,10 @@ const postSchema = new Schema({
       ref: Comment,
     },
   ],
+  slug: {
+    type: String,
+    required: true,
+  },
 });
 
 exports.model = mongoose.model("Post", postSchema);
