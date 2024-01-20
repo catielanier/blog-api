@@ -6,6 +6,9 @@ const corsOptions = {
     "https://blog.coreylanier.com",
     "https://coreylanier.com",
     "https://www.coreylanier.com",
+    "https://catielanier.ca",
+    "https://www.catielanier.ca",
+    "https://blog.catielanier.ca",
   ],
 };
 
