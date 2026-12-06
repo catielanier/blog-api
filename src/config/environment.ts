@@ -83,6 +83,19 @@ const environmentSchema = z
     MAX_PAGE_SIZE: integer(1, 100).default(100),
 
     VIEW_COOLDOWN_MINUTES: integer(1, 1440).default(30),
+
+    COMMENT_MODERATION_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((value) => value === "true"),
+
+    COMMENT_RATE_LIMIT_WINDOW_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(900000),
+
+    COMMENT_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
   })
   .refine((config) => config.DEFAULT_PAGE_SIZE <= config.MAX_PAGE_SIZE, {
     path: ["DEFAULT_PAGE_SIZE"],
