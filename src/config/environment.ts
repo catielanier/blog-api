@@ -30,6 +30,21 @@ const environmentSchema = z
 
     JWT_AUDIENCE: z.string().min(1).default("blog-frontend"),
 
+    VIEW_RATE_LIMIT_WINDOW_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(60000),
+
+    VIEW_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),
+
+    VIEW_VISITOR_COOKIE_TTL_DAYS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(365)
+      .default(30),
+
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),
