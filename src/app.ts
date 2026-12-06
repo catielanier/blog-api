@@ -22,6 +22,10 @@ import { createAuthRouter } from "./modules/auth/auth.routes.js";
 
 import { createUserRouter } from "./modules/users/user.routes.js";
 
+import { createPostRouter } from "./modules/posts/post.routes.js";
+
+import { createTagRouter } from "./modules/tags/tag.routes.js";
+
 interface AppOptions {
   config: Environment;
   logger: Logger;
@@ -128,8 +132,6 @@ export function createApp({
 
   // Additional v2 modules will be mounted here:
   //
-  // /api/v2/posts
-  // /api/v2/tags
   // /api/v2/comments
 
   app.use(cookieParser());
@@ -137,6 +139,10 @@ export function createApp({
   app.use("/api/v2/auth", createAuthRouter(config));
 
   app.use("/api/v2/users", createUserRouter(config));
+
+  app.use("/api/v2/posts", createPostRouter(config));
+
+  app.use("/api/v2/tags", createTagRouter(config));
 
   app.use(notFound);
   app.use(errorHandler);
