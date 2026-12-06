@@ -11,6 +11,25 @@ const originSchema = z.url().refine((value) => {
 
 const environmentSchema = z
   .object({
+    REGISTRATION_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((value) => value === "true"),
+
+    ACCESS_TOKEN_TTL_SECONDS: integer(60, 3600).default(900),
+
+    REFRESH_TOKEN_TTL_DAYS: integer(1, 90).default(30),
+
+    BCRYPT_ROUNDS: integer(10, 14).default(12),
+
+    AUTH_RATE_LIMIT_WINDOW_MS: integer(1000, 3600000).default(900000),
+
+    AUTH_RATE_LIMIT_MAX: integer(1, 100).default(10),
+
+    JWT_ISSUER: z.string().min(1).default("blog-api"),
+
+    JWT_AUDIENCE: z.string().min(1).default("blog-frontend"),
+
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),

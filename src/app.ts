@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import express from "express";
+import type { Express } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
@@ -15,6 +16,12 @@ import { AppError } from "./shared/errors/app-error.js";
 import { notFound } from "./middleware/not-found.js";
 import { errorHandler } from "./middleware/error-handler.js";
 
+import cookieParser from "cookie-parser";
+
+import { createAuthRouter } from "./modules/auth/auth.routes.js";
+
+import { createUserRouter } from "./modules/users/user.routes.js";
+
 interface AppOptions {
   config: Environment;
   logger: Logger;
@@ -25,7 +32,7 @@ export function createApp({
   config,
   logger,
   databaseReady = isDatabaseConnected,
-}: AppOptions) {
+}: AppOptions): Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -84,7 +91,7 @@ export function createApp({
       allowedHeaders: ["Content-Type", "Authorization"],
 
       exposedHeaders: ["X-Request-ID"],
-      credentials: false,
+      credentials: true,
       maxAge: 86400,
     }),
   );
@@ -121,11 +128,15 @@ export function createApp({
 
   // Additional v2 modules will be mounted here:
   //
-  // /api/v2/auth
   // /api/v2/posts
   // /api/v2/tags
   // /api/v2/comments
-  // /api/v2/users
+
+  app.use(cookieParser());
+
+  app.use("/api/v2/auth", createAuthRouter(config));
+
+  app.use("/api/v2/users", createUserRouter(config));
 
   app.use(notFound);
   app.use(errorHandler);

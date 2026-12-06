@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "audit": "pnpm audit",
     "audit:prod": "pnpm audit --prod",
-    "check": "pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm test && pnpm build",
+    "migrate:auth": "tsx --env-file=.env scripts/migrate-auth.ts"
   },
   "engines": {
     "node": ">=26 <27"
