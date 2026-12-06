@@ -26,6 +26,8 @@ import { createPostRouter } from "./modules/posts/post.routes.js";
 
 import { createTagRouter } from "./modules/tags/tag.routes.js";
 
+import { createCommentRouters } from "./modules/comments/comment.routes.js";
+
 interface AppOptions {
   config: Environment;
   logger: Logger;
@@ -40,6 +42,8 @@ export function createApp({
   const app = express();
 
   app.disable("x-powered-by");
+
+  const commentRouters = createCommentRouters(config);
 
   app.set("trust proxy", config.TRUST_PROXY);
   app.set("query parser", "simple");
@@ -143,6 +147,10 @@ export function createApp({
   app.use("/api/v2/posts", createPostRouter(config));
 
   app.use("/api/v2/tags", createTagRouter(config));
+
+  app.use("/api/v2/posts/:id/comments", commentRouters.articleComments);
+
+  app.use("/api/v2/comments", commentRouters.comments);
 
   app.use(notFound);
   app.use(errorHandler);

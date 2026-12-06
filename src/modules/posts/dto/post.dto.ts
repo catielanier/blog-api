@@ -55,6 +55,8 @@ const articleFields = {
 
   status: z.enum(POST_STATUSES),
 
+  commentsEnabled: z.boolean(),
+
   tagIds: tagIdsSchema,
 };
 
@@ -71,6 +73,8 @@ export const createPostSchema = z.strictObject({
   status: articleFields.status.default("draft"),
 
   tagIds: articleFields.tagIds.default([]),
+
+  commentsEnabled: articleFields.commentsEnabled.default(true),
 });
 
 export const updatePostSchema = z
@@ -82,6 +86,7 @@ export const updatePostSchema = z
     publishedAt: articleFields.publishedAt.optional(),
     status: articleFields.status.optional(),
     tagIds: articleFields.tagIds.optional(),
+    commentsEnabled: articleFields.commentsEnabled.optional(),
   })
   .refine(
     (value) => Object.keys(value).length > 0,
@@ -154,6 +159,7 @@ export interface PostSummaryDto {
 
 export interface PostDetailDto extends PostSummaryDto {
   body: string;
+  commentsEnabled: boolean;
 }
 
 export interface ManagedPostSummaryDto extends PostSummaryDto {
@@ -165,6 +171,7 @@ export interface ManagedPostSummaryDto extends PostSummaryDto {
 
 export interface ManagedPostDetailDto extends ManagedPostSummaryDto {
   body: string;
+  commentsEnabled: boolean;
 }
 
 interface PopulatedAuthor {
@@ -180,7 +187,7 @@ interface PopulatedTag {
 
 export interface PostSummarySource extends Omit<
   IPost,
-  "user" | "tags" | "body" | "comments"
+  "user" | "tags" | "body" | "commentsEnabled" | "commentWriteVersion"
 > {
   _id: Types.ObjectId;
   user: PopulatedAuthor | null;
@@ -189,6 +196,7 @@ export interface PostSummarySource extends Omit<
 
 export interface PostDetailSource extends PostSummarySource {
   body: string;
+  commentsEnabled: boolean;
 }
 
 export function toPostSummaryDto(post: PostSummarySource): PostSummaryDto {
@@ -216,6 +224,7 @@ export function toPostDetailDto(post: PostDetailSource): PostDetailDto {
   return {
     ...toPostSummaryDto(post),
     body: post.body,
+    commentsEnabled: post.commentsEnabled,
   };
 }
 
@@ -248,5 +257,6 @@ export function toManagedPostDetailDto(
   return {
     ...toManagedPostSummaryDto(post),
     body: post.body,
+    commentsEnabled: post.commentsEnabled,
   };
 }

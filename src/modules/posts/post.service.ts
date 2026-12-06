@@ -192,6 +192,8 @@ export class PostService {
 
               user: new mongoose.Types.ObjectId(auth.id),
 
+              commentsEnabled: input.commentsEnabled,
+
               headerImage: input.headerImage,
 
               postDate: input.publishedAt ?? new Date(),
@@ -263,6 +265,10 @@ export class PostService {
 
       if (input.tagIds !== undefined) {
         data.tags = await this.tags.lockReferences(input.tagIds, session);
+      }
+
+      if (input.commentsEnabled !== undefined) {
+        data.commentsEnabled = input.commentsEnabled;
       }
 
       const body = input.body ?? post.body;

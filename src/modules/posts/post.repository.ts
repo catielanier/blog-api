@@ -78,6 +78,7 @@ export type CreatePostInput = Pick<
   | "postDate"
   | "status"
   | "tags"
+  | "commentsEnabled"
 >;
 
 export type UpdatePostInput = Partial<
@@ -91,6 +92,7 @@ export type UpdatePostInput = Partial<
     | "postDate"
     | "status"
     | "tags"
+    | "commentsEnabled"
   >
 >;
 
@@ -121,6 +123,7 @@ export class PostRepository {
       .select({
         ...POST_SUMMARY_FIELDS,
         body: 1,
+        commentsEnabled: 1,
       })
       .populate("user", "_id username")
       .populate("tags", "_id name slug")
@@ -141,8 +144,8 @@ export class PostRepository {
     const post = new Post({
       ...input,
       reads: 0,
-      comments: [],
       deletedAt: null,
+      commentWriteVersion: 0,
       revision: 0,
     });
 

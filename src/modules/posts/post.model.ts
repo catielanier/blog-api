@@ -18,9 +18,10 @@ export interface IPost {
   status: PostStatus;
   reads: number;
   tags: Types.ObjectId[];
-  comments: Types.ObjectId[];
   deletedAt: Date | null;
   revision: number;
+  commentsEnabled: boolean;
+  commentWriteVersion: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -75,6 +76,17 @@ const postSchema = new Schema<IPost>(
       required: true,
     },
 
+    commentsEnabled: {
+      type: Boolean,
+      default: true,
+      required: true,
+    },
+
+    commentWriteVersion: {
+      type: Number,
+      default: 0,
+    },
+
     status: {
       type: String,
       enum: POST_STATUSES,
@@ -92,13 +104,6 @@ const postSchema = new Schema<IPost>(
       {
         type: Schema.Types.ObjectId,
         ref: "Tag",
-      },
-    ],
-
-    comments: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Comment",
       },
     ],
 

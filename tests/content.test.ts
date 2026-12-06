@@ -73,6 +73,28 @@ describe("Post creation DTO", () => {
     ).toBe(false);
   });
 
+  it("enables comments by default", () => {
+    expect(createPostSchema.parse(validPost).commentsEnabled).toBe(true);
+  });
+
+  it("allows comments to be disabled", () => {
+    expect(
+      createPostSchema.parse({
+        ...validPost,
+        commentsEnabled: false,
+      }).commentsEnabled,
+    ).toBe(false);
+  });
+
+  it("rejects internal comment write versions", () => {
+    expect(
+      createPostSchema.safeParse({
+        ...validPost,
+        commentWriteVersion: 100,
+      }).success,
+    ).toBe(false);
+  });
+
   it("rejects empty bodies", () => {
     expect(
       createPostSchema.safeParse({
@@ -172,6 +194,16 @@ describe("Post update DTO", () => {
         excerpt: null,
       }).success,
     ).toBe(true);
+  });
+
+  it("supports changing comment settings", () => {
+    expect(
+      updatePostSchema.parse({
+        commentsEnabled: false,
+      }),
+    ).toEqual({
+      commentsEnabled: false,
+    });
   });
 });
 
@@ -330,6 +362,7 @@ describe("Post response DTOs", () => {
     bodyPreview: "Article preview",
     excerptMode: "auto",
     headerImage: null,
+    commentsEnabled: true,
     postDate: now,
     status: "published",
     reads: 42,
@@ -350,6 +383,14 @@ describe("Post response DTOs", () => {
     expect(dto).not.toHaveProperty("body");
 
     expect(dto.viewCount).toBe(42);
+  });
+
+  it("excludes comment settings from summaries", () => {
+    expect(toPostSummaryDto(post)).not.toHaveProperty("commentsEnabled");
+  });
+
+  it("includes comment settings in article details", () => {
+    expect(toPostDetailDto(post).commentsEnabled).toBe(true);
   });
 
   it("includes the body in detail DTOs", () => {
